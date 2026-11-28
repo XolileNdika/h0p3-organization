@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Breaking The Bread map · h0p3 organization</title>
+<meta name="description" content="Where h0p3 organization has shared bread with people living on the streets. One Loaf, One h0p3.">
+<meta property="og:title" content="Breaking The Bread map · h0p3 organization">
+<meta property="og:description" content="Where we have shared bread with people living on the streets. One Loaf, One h0p3.">
+<meta property="og:image" content="https://www.h0p3.org/share-preview.jpg">
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#16141b);--card:light-dark(#fff,#221f29);--ink:light-dark(#1d1b22,#f3f1f7);--mute:light-dark(#6b6873,#a9a5b3);--line:light-dark(#e7e3da,#35313f);
+--g:#3BA935;--b:#29A8E0;--p:#7B3FA0;--l:#A6CE39}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:880px;margin:0 auto;padding:16px 16px 48px}
+a{color:var(--p)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px;font-weight:700;font-size:15px}
+.top a{text-decoration:none}
+header{display:flex;align-items:center;gap:12px;margin:8px 0 6px}
+.dots{display:flex;gap:4px}.dots i{width:12px;height:12px;border-radius:4px;display:block}
+h1{font-size:34px;line-height:1.05;margin:0;font-weight:900;text-wrap:balance}
+.slogan{color:var(--p);font-weight:800;margin:0 0 4px}
+.lead{color:var(--mute);margin:0 0 16px;max-width:60ch}
+h2{font-size:20px;margin:28px 0 10px;font-weight:800}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px 10px;text-align:center;border-top:5px solid}
+.stats b{display:block;font-size:28px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--mute)}
+.fig{position:relative;height:min(62vh,520px);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+#map{position:absolute;inset:0;background:#eef2e8 linear-gradient(#dfe6d6 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,#dfe6d6 1px,transparent 1px) 0 0/40px 40px;font:inherit}
+.leaflet-control-attribution{font-size:11px!important}
+.showall{position:absolute;right:10px;bottom:28px;z-index:500;font:inherit;font-weight:800;font-size:14px;min-height:44px;padding:8px 14px;border-radius:12px;border:1.5px solid #e7e3da;background:#fff;color:#1d1b22;cursor:pointer}
+.pin{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:900 13px Nunito,sans-serif;border:3px solid;box-shadow:0 2px 6px #0004}
+.pin.big{width:36px;height:36px}.pin svg{width:20px;height:20px;display:block}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.banner{background:light-dark(#fff6df,#3a3020);border-radius:12px;padding:10px 14px;font-size:14px;margin:0 0 14px}
+.runs{display:grid;gap:10px}
+.run{all:unset;box-sizing:border-box;cursor:pointer;display:block;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px}
+.run:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.run[aria-pressed=true]{border-color:var(--p);box-shadow:0 0 0 2px var(--p) inset}
+.run .h{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.run b{font-size:17px}.run small{color:var(--mute);font-weight:700}
+.run .m{color:var(--mute);font-size:14px;margin-top:2px}
+ol.stops{list-style:none;padding:0;margin:10px 0 0;display:none}
+.run[aria-pressed=true] ol.stops{display:block}
+ol.stops li{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+ol.stops .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;font-size:13px}
+ol.stops .s{flex:1}ol.stops .q{font-weight:800;white-space:nowrap}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:18px;color:var(--mute)}
+.cta{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.cta p{margin:0;max-width:46ch}
+.btn{display:inline-block;background:var(--g);color:#fff;font-weight:800;text-decoration:none;border-radius:14px;padding:12px 18px}
+.hope{font-style:italic;color:var(--p);font-weight:700;text-align:center;margin:28px 0 0}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:29px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a href="/">← h0p3.org</a><a href="/#breaking-the-bread">About Breaking The Bread</a></div>
+  <header>
+    <div class="dots"><i style="background:var(--g)"></i><i style="background:var(--b)"></i><i style="background:var(--p)"></i><i style="background:var(--l)"></i></div>
+    <h1>Breaking The Bread map</h1>
+  </header>
+  <p class="slogan">One Loaf, One h0p3</p>
+  <p class="lead">Every bread run, mapped. Each coloured line is a walk from the shop where we bought the bread to the people we shared it with.</p>
+
+  <p class="banner" id="banner" hidden></p>
+
+  <div class="stats">
+    <div style="border-top-color:var(--g)"><b id="tRuns">–</b><span>bread runs</span></div>
+    <div style="border-top-color:var(--b)"><b id="tLoaves">–</b><span>loaves shared</span></div>
+    <div style="border-top-color:var(--p)"><b id="tStops">–</b><span>stops</span></div>
+    <div style="border-top-color:var(--l)"><b id="tKm">–</b><span>km walked</span></div>
+  </div>
+
+  <div class="fig"><div id="map" role="region" aria-label="Map of bread runs"></div><button class="showall" id="showAll" hidden>Show all runs</button></div>
+  <p class="note">Shows the date and streets of each run, but not the time of day.</p>
+
+  <h2>Bread runs</h2>
+  <div class="runs" id="runs"><p class="empty">Loading…</p></div>
+
+  <div class="cta">
+    <p><b>Want to join a bread run, or help buy the bread?</b><br>Tell us how you'd like to help.</p>
+    <a class="btn" href="/#breaking-the-bread">Get involved</a>
+  </div>
+  <p class="hope">There is h0p3 in the darkness, for all things will be made new.</p>
+</main>
+
+<script>
+{
+const C=['#3BA935','#29A8E0','#7B3FA0','#A6CE39'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const CFG=window.BB_CONFIG||{};
+const LIVE=!!(CFG.url&&CFG.anonKey&&window.supabase);
+const fdate=d=>new Date(d+'T12:00:00').toLocaleDateString('en-ZA',{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+const loaves=n=>`${n} ${n===1?'loaf':'loaves'}`;
+
+const ICON={house:'M3 11 12 3l9 8M5.5 9v11.5h13V9M10 20.5v-6h4v6',flag:'M6 2.5v19M6 4h12.5l-3.2 4.25L18.5 12.5H6z'};
+const svg=(k,fill,stroke)=>`<svg viewBox="0 0 24 24"><path d="${ICON[k]}" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+const pin=(html,fill,ring,col,big)=>{const z=big?36:28;return L.divIcon({className:'',iconSize:[z,z],iconAnchor:[z/2,z/2],html:`<div class="pin${big?' big':''}" style="background:${fill};border-color:${ring};color:${col}">${html}</div>`})};
+
+/* sample runs for preview mode (no database connected yet) */
+function sample(){
+  const mk=(date,shop,bought,base,turn,names,given)=>{const legs=[],stops=[];let p=base.slice(),k=0;
+    names.forEach((st,i)=>{const leg=[p.slice()];for(let j=0;j<8;j++){k++;p=[p[0]-0.00022+Math.sin((k+turn)/3)*0.00012,p[1]+0.00030+Math.cos((k+turn)/4)*0.00015];leg.push(p.slice())}
+      legs.push(leg);stops.push({lat:p[0],lon:p[1],street:st,breads:given[i],last:i===names.length-1})});
+    const tot=given.reduce((a,b)=>a+b,0);
+    return{run_date:date,shop,bought,loaves:tot,stops_count:stops.length,distance_m:names.length*640,legs,stops}};
+  return[
+    mk('2026-11-21','Shoprite Maponya Mall',12,[-26.2565,27.9035],0,['Chris Hani Road','Klipspruit Valley Road','Mooki Street','Mphuthi Street'],[3,4,2,3]),
+    mk('2026-11-14','Spar Orlando',10,[-26.2382,27.9105],5,['Vilakazi Street','Moema Street','Ngakane Street','Vundla Drive','Pela Street'],[2,2,2,2,2]),
+    mk('2026-11-07','Pick n Pay Jabulani',10,[-26.2475,27.8580],2,['Bolani Road','Koma Road','Mahalefele Road'],[4,3,3]),
+  ]}
+
+let runs=[],map,layer,byRun=[],sel=-1;
+async function load(){
+  if(!LIVE){const b=$('banner');b.textContent='Preview: these are sample runs. Real runs will show here once the database is connected.';b.hidden=false;return sample()}
+  const sb=supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:false}});
+  const{data,error}=await sb.from('bread_runs').select('id,run_date,shop,bought,loaves,stops_count,distance_m,legs,stops').order('run_date',{ascending:false}).limit(1000);
+  if(error)throw error;return data||[]}
+
+function draw(){
+  map=L.map('map',{scrollWheelZoom:false}).setView([-26.2485,27.89],13);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(map);
+  map.attributionControl.setPrefix(false);layer=L.layerGroup().addTo(map);
+  byRun=runs.map((r,ri)=>{const g=L.featureGroup().addTo(layer),legs=(r.legs||[]).filter(l=>l.length>1);
+    legs.forEach(l=>L.polyline(l,{color:'#fff',weight:9,lineCap:'round',lineJoin:'round'}).addTo(g));
+    legs.forEach((l,i)=>L.polyline(l,{color:C[i%4],weight:5,lineCap:'round',lineJoin:'round'}).addTo(g));
+    const start=legs[0]&&legs[0][0];
+    if(start)L.marker(start,{icon:pin(svg('house','transparent','#fff'),'#7B3FA0','#fff','#fff',true),zIndexOffset:500}).bindPopup(`<b>${esc(r.shop)}</b><br>Bread bought · ${fdate(r.run_date)}`).addTo(g);
+    (r.stops||[]).forEach((t,i)=>L.marker([t.lat,t.lon],{icon:t.last?pin(svg('flag','#fff','#1d1b22'),'#A6CE39','#1d1b22','#1d1b22',true):pin(i+1,'#fff',C[i%4],'#1d1b22'),zIndexOffset:t.last?600:0})
+      .bindPopup(`<b>${esc(t.street||'Unnamed street')}</b><br>${loaves(t.breads)} shared<br><small>${fdate(r.run_date)}</small>`).addTo(g));
+    g.on('click',()=>select(ri,false));return g});
+  fitAll()}
+function fitAll(){const b=L.latLngBounds([]);byRun.forEach(g=>{const x=g.getBounds();if(x.isValid())b.extend(x)});if(b.isValid())map.fitBounds(b,{padding:[30,30],maxZoom:17})}
+function select(i,scroll){sel=sel===i?-1:i;
+  document.querySelectorAll('.run').forEach((el,j)=>el.setAttribute('aria-pressed',j===sel));
+  byRun.forEach((g,j)=>g.eachLayer(l=>{if(l.setStyle)l.setStyle({opacity:sel<0||j===sel?1:.25});if(l.setOpacity)l.setOpacity(sel<0||j===sel?1:.35)}));
+  $('showAll').hidden=sel<0;
+  if(sel<0)fitAll();else{const b=byRun[sel].getBounds();if(b.isValid())map.fitBounds(b,{padding:[36,36],maxZoom:18});if(scroll)$('map').scrollIntoView({behavior:'smooth',block:'center'})}}
+
+function render(){
+  const sum=k=>runs.reduce((s,r)=>s+(+r[k]||0),0);
+  $('tRuns').textContent=runs.length;$('tLoaves').textContent=sum('loaves');$('tStops').textContent=sum('stops_count');$('tKm').textContent=(sum('distance_m')/1000).toFixed(1);
+  $('runs').innerHTML=runs.length?runs.map((r,i)=>`<button class="run" aria-pressed="false" data-i="${i}">
+    <div class="h"><b>${fdate(r.run_date)}</b><small>${loaves(r.loaves)} · ${r.stops_count} ${r.stops_count===1?'stop':'stops'}</small></div>
+    <div class="m">Bought at ${esc(r.shop)} · ${(r.distance_m/1000).toFixed(1)} km</div>
+    <ol class="stops">${(r.stops||[]).map((t,j)=>`<li><span class="n" style="background:${C[j%4]}">${j+1}</span><span class="s">${esc(t.street||'Unnamed street')}</span><span class="q">${loaves(t.breads)}</span></li>`).join('')}</ol></button>`).join('')
+    :'<p class="empty">No bread runs yet. The first one will appear here.</p>'}
+$('runs').onclick=e=>{const b=e.target.closest('.run');if(b)select(+b.dataset.i,true)};
+$('showAll').onclick=()=>select(sel,false);
+
+load().then(r=>{runs=r;render();if(window.L)draw()}).catch(()=>{runs=[];render();$('runs').innerHTML='<p class="empty">The bread runs couldn’t load right now. Please try again later.</p>';if(window.L)draw()});
+}
+</script>
+</body>
+</html>
