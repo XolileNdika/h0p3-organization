@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Breaking Bread Tracker</title>
+<title>Breaking The Bread Tracker</title>
 <link rel="icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -83,7 +83,7 @@ ol.stops .s{flex:1}ol.stops .q{font-weight:900;white-space:nowrap}
 <main>
 <header>
   <div class="dots"><i style="background:var(--g)"></i><i style="background:var(--b)"></i><i style="background:var(--p)"></i><i style="background:var(--l)"></i></div>
-  <div><h1>Breaking Bread</h1><p class="sub">H0P3 Organization · route tracker</p></div>
+  <div><h1>Breaking The Bread</h1><p class="sub">H0P3 Organization · route tracker</p></div>
 </header>
 
 <!-- SIGN IN (only people you add in Supabase can sign in) -->
@@ -368,7 +368,7 @@ async function card(run,useTiles=true){const W=1080,H=1350,M=760,c=document.crea
   let ty=M+70;x.textAlign='left';x.textBaseline='alphabetic';
   const logo=S.logo?await loadImg(S.logo):null;
   if(logo){const lh=96,lw=Math.min(260,logo.width*lh/logo.height);x.drawImage(logo,W-60-lw,M+44,lw,lh)}
-  x.fillStyle='#1d1b22';x.font='900 66px Nunito,sans-serif';x.fillText('Breaking Bread',60,ty+20);
+  x.fillStyle='#1d1b22';x.font='900 66px Nunito,sans-serif';x.fillText('Breaking The Bread',60,ty+20);
   x.font='600 32px Nunito,sans-serif';x.fillStyle='#6b6873';x.fillText(`${fdate(run.start)} · H0P3 Organization`,60,ty+68);
   const g=given(run),box=[[run.stops.length,run.stops.length===1?'stop':'stops'],[g,g===1?'loaf given':'loaves given'],[(dist(run.points)/1000).toFixed(1),'km'],[dur(run.ended-run.start).replace(' min',''),run.ended-run.start<36e5?'minutes':'time']];
   box.forEach((b,i)=>{const bx=60+i*245,by=ty+110;x.fillStyle='#fff';x.strokeStyle='#e7e3da';x.lineWidth=3;x.beginPath();x.roundRect(bx,by,225,170,26);x.fill();x.stroke();
@@ -379,7 +379,7 @@ async function card(run,useTiles=true){const W=1080,H=1350,M=760,c=document.crea
   x.fillText(`Bread bought at ${run.shop} · ${run.bought} loaves`.slice(0,62),60,ty+340);
   x.font='italic 600 28px Nunito,sans-serif';x.fillStyle='#7B3FA0';x.fillText('There is hop3 in the darkness, for all things will be made new.',60,ty+395);
   try{return c.toDataURL('image/png')}catch(e){return useTiles?card(run,false):null}}
-function text(run){return[`Breaking Bread — H0P3 Organization`,fdate(run.start),`Bread bought at: ${run.shop} (${run.bought} loaves)`,
+function text(run){return[`Breaking The Bread — H0P3 Organization`,fdate(run.start),`Bread bought at: ${run.shop} (${run.bought} loaves)`,
   `Stops: ${run.stops.length} · Loaves given: ${given(run)} · Distance: ${(dist(run.points)/1000).toFixed(1)} km · Time: ${dur(run.ended-run.start)}`,'',
   ...run.stops.map((t,i)=>`${i+1}. ${t.street||'Unnamed street'} — ${t.breads} ${t.breads===1?'loaf':'loaves'}${t.last?' (last stop)':''}`),'',
   'There is hop3 in the darkness, for all things will be made new.'].join('\n')}
@@ -417,7 +417,7 @@ $('delBtn').onclick=()=>confirmBox(LIVE?'Delete this run from your history and f
   S.history=S.history.filter(x=>x!==r);save();renderStart()});
 $('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(text(shown));toast('Summary copied')}catch(e){toast('Copy was blocked here — press and hold to copy instead')}};
 $('dlBtn').onclick=()=>{const src=$('sumImg').src;if(!src){toast('Still drawing the card…');return}
-  const a=document.createElement('a');a.href=src;a.download=`breaking-bread-${new Date(shown.start).toISOString().slice(0,10)}.png`;document.body.appendChild(a);a.click();a.remove();toast('If nothing downloaded, press and hold the image')};
+  const a=document.createElement('a');a.href=src;a.download=`breaking-the-bread-${new Date(shown.start).toISOString().slice(0,10)}.png`;document.body.appendChild(a);a.click();a.remove();toast('If nothing downloaded, press and hold the image')};
 $('logoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{S.logo=rd.result;save();renderStart();toast('Logo saved')};rd.readAsDataURL(f)};
 
 /* ---------- sign in ---------- */
