@@ -404,6 +404,13 @@
   html:not(.js) #applyForm{display:none;}
   .role-apply.flash{outline:3px solid rgba(155,110,200,0.4);}
   .apply-card.flash{box-shadow:0 0 0 4px rgba(155,110,200,0.25); transition:box-shadow .4s ease;}
+
+  /* ---------- A-TEAM: VOLUNTEER TEAM LIST ---------- */
+  .team-list{list-style:none; margin:8px 0 0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:12px;}
+  .team-row{background:#fff; border:1px solid var(--line); border-left:5px solid var(--tc); border-radius:14px; padding:16px 18px; display:flex; flex-direction:column; gap:4px;}
+  .team-name{font-family:'Baloo 2', sans-serif; font-weight:700; font-size:1.1rem; line-height:1.2; color:var(--ink);}
+  .team-role{font-size:0.92rem; color:#4a554e; line-height:1.45;}
+  .team-row.assist{background:var(--paper);}
 </style>
 </head>
 <body>
@@ -1174,7 +1181,7 @@
       <span class="eyebrow green">the people behind h0p3</span>
       <div class="interlock"><span></span><span></span><span></span><span></span></div>
       <h2 class="section-title">The A-Team</h2>
-      <p class="lead">Meet the board of h0p3 organization. This layout is ready to expand as the team grows, and additional profiles can be added without rebuilding the site.</p>
+      <p class="lead">Meet the people behind h0p3 organization: our founder and the volunteer team who make our work possible.</p>
 
       <div class="grid" id="teamGrid" style="margin-top:30px;">
     <div class="card team-card">
@@ -1189,6 +1196,22 @@
     <div class="card team-card" style="display:flex; align-items:center; justify-content:center; border-style:dashed; opacity:0.7;">
       <p class="bio-text">More board members will appear here as h0p3 organization grows.</p>
     </div></div>
+
+
+      <h3 class="sub-heading" id="volunteer-team">Our volunteer team</h3>
+      <p class="lead">The volunteers who keep h0p3 organization's work going.</p>
+      <ul class="team-list">
+        <li class="team-row" style="--tc:var(--lime);"><span class="team-name">Keamogetswe Sefolo</span><span class="team-role">Social Media &amp; Content Volunteer</span></li>
+        <li class="team-row" style="--tc:var(--purple);"><span class="team-name">Khuliso Rambasa</span><span class="team-role">Peer Educator</span></li>
+        <li class="team-row" style="--tc:var(--purple);"><span class="team-name">Nqobile Mthabela</span><span class="team-role">Peer Educator</span></li>
+        <li class="team-row" style="--tc:var(--green);"><span class="team-name">Antoinette Caluza</span><span class="team-role">Finance / Treasurer</span></li>
+        <li class="team-row" style="--tc:var(--lime);"><span class="team-name">Owethu Biyela</span><span class="team-role">Partnerships Officer</span></li>
+        <li class="team-row" style="--tc:var(--purple);"><span class="team-name">Noluthando Mzamo</span><span class="team-role">School Liaison Officer</span></li>
+        <li class="team-row" style="--tc:var(--green);"><span class="team-name">Siyanda Joy Ngobese</span><span class="team-role">Volunteer Manager</span></li>
+        <li class="team-row" style="--tc:var(--blue);"><span class="team-name">Nhlamulo Sibiya</span><span class="team-role">Inventory Manager</span></li>
+        <li class="team-row assist" style="--tc:var(--lime);"><span class="team-name">Okuhle Ngubane</span><span class="team-role">Assisting our Social Media &amp; Content Volunteer</span></li>
+        <li class="team-row assist" style="--tc:var(--green);"><span class="team-name">Mapolo Kadi</span><span class="team-role">Assisting our Volunteer Manager</span></li>
+      </ul>
 
       <!-- Admin note: add further board members by editing the H0P3_CONFIG.boardMembers list near the top of the page's script. Each entry supports a name, one or more positions, a bio, and a photo URL. -->
     </div>
