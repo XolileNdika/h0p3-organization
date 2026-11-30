@@ -295,7 +295,7 @@ function drawDone(run){if(!HAS_L){drawCanvas('doneMap',run);return}
 
 /* ---------- tracking ---------- */
 function onPos(lat,lon,acc){const r=S.run;if(!r||r.ended)return;const p=[lat,lon,Date.now()],last=r.points[r.points.length-1];
-  if(last&&acc>60)return; if(last&&hav(last,p)<6)return; r.points.push(p);save();renderTrack();autoStreet(p)}
+  if(last&&acc>60)return; if(last&&hav(last,p)<6)return; r.points.push(p);save();renderTrack();if(!$('sheet').classList.contains('on'))autoStreet(p)}
 function startGps(){
   if(S.run.demo){startDemo();return}
   if(!navigator.geolocation){gpsFail('This browser has no GPS access.');return}
@@ -323,11 +323,13 @@ function renderTrack(){const r=S.run;renderClock();$('sDist').textContent=(dist(
 const list=st=>st.map((t,i)=>`<li><span class="n" style="background:${C[i%4]}">${i+1}</span><span class="s">${esc(t.street||'Unnamed street')}<br><small class="note">${ftime(t.t)}${t.last?' · last stop':''}</small></span><span class="q">${t.breads} ${t.breads===1?'loaf':'loaves'}</span></li>`).join('');
 
 /* ---------- stop sheet ---------- */
+let pend=null; // where and when you tapped "Add stop here"
 function openSheet(){const r=S.run;if(!r.points.length){toast('Waiting for your first GPS point…');return}
+  pend={p:r.points[r.points.length-1],t:Date.now()};if(r.demo){clearInterval(demoT);demoT=null}
   $('stopNo').textContent=r.stops.length+1;$('street').value='';$('given').value=$('given').textContent=1;
   sheetMode();
   typed=false;$('sheet').classList.add('on');sheetFill(true);
-  const p=r.points[r.points.length-1];if(!cur.at||hav(cur.at,p)>25)autoStreet(p,true)}
+  const p=pend.p;if(!cur.at||hav(cur.at,p)>25)autoStreet(p,true)}
 /* ---------- automatic street detection ---------- */
 const DEMO_ST=['Vilakazi Street','Moema Street','Ngakane Street','Vundla Drive','Mahalefele Road','Pela Street'];
 let cur={street:'',at:null},lookAt=null,lookT=0,busy=null;
@@ -349,10 +351,11 @@ function sheetMode(){const r=S.run;if(!r)return;const left=r.bought-given(r),g=+
   $('leftHint').textContent=left>0?`${left} of ${r.bought} left before this stop`:`All ${r.bought} bought loaves are already given out`;
   $('lastMsg').classList.toggle('hide',!isLast);$('saveStop').classList.toggle('hide',isLast);
   $('saveLast').textContent=isLast?'Save last stop & finish':'Save as last stop'}
-function saveStop(last){const r=S.run,p=r.points[r.points.length-1];
-  const stop={lat:p[0],lon:p[1],t:Date.now(),street:$('street').value.trim(),breads:+$('given').value,last};r.stops.push(stop);
+function resumeDemo(){if(S.run&&!S.run.ended&&S.run.demo&&!demoT)startDemo()}
+function saveStop(last){const r=S.run,p=pend?pend.p:r.points[r.points.length-1];
+  const stop={lat:p[0],lon:p[1],t:pend?pend.t:Date.now(),street:$('street').value.trim(),breads:+$('given').value,last};r.stops.push(stop);
   if(!stop.street)streetAt(p[0],p[1]).then(n=>{if(n&&!stop.street){stop.street=n;if(r.ended){r.synced=false;publish(r).catch(()=>{})}save();shown===null&&S.run?renderTrack():shown&&openDone(shown)}}).catch(()=>{});
-  $('sheet').classList.remove('on');save();if(last)finish();else{renderTrack();toast(`Stop ${r.stops.length} saved`)}}
+  $('sheet').classList.remove('on');pend=null;save();if(last)finish();else{resumeDemo();renderTrack();toast(`Stop ${r.stops.length} saved`)}}
 function finish(){const r=S.run;stopGps();clearInterval(tick);try{wake&&wake.release()}catch(e){}
   r.ended=Date.now();S.history.unshift(r);S.run=null;save();openDone(r);
   publish(r).then(()=>{if(shown===r)syncMsg(r)}).catch(()=>{if(shown===r)syncMsg(r)})}
@@ -405,9 +408,9 @@ $('startBtn').onclick=()=>begin(false);
 $('demoBtn').onclick=()=>{if(!$('shop').value.trim())$('shop').value='Demo bakery';begin(true)};
 $('addStopBtn').onclick=openSheet;
 $('street').oninput=()=>{typed=true};
-$('redetect').onclick=()=>{const p=S.run.points[S.run.points.length-1];cur.fail=false;$('streetHint').textContent='Finding the street…';Promise.resolve(autoStreet(p,true)).then(()=>sheetFill(true))};
+$('redetect').onclick=()=>{const p=pend?pend.p:S.run.points[S.run.points.length-1];cur.fail=false;$('streetHint').textContent='Finding the street…';Promise.resolve(autoStreet(p,true)).then(()=>sheetFill(true))};
 $('recentre').onclick=()=>{follow=true;$('recentre').classList.add('hide');drawLive()};
-$('closeSheet').onclick=()=>$('sheet').classList.remove('on');
+$('closeSheet').onclick=()=>{$('sheet').classList.remove('on');pend=null;resumeDemo()};
 $('saveStop').onclick=()=>saveStop(false);
 $('saveLast').onclick=()=>saveStop(true);
 $('cancelBtn').onclick=()=>confirmBox('Cancel this run? The route and stops will be lost.',()=>{stopGps();clearInterval(tick);S.run=null;save();renderStart()});
