@@ -1,8 +1,7 @@
-// Breaking Bread: database connection.
-// Fill these in from Supabase: Project Settings → API.
-// The "anon public" key is meant to be public. It only allows what setup.sql allows.
-// While these are empty, both pages run in preview mode with sample runs.
+// Breaking The Bread: database connection (Supabase).
+// The publishable key is meant to be public. It only allows what setup.sql allows.
+// Never put the secret / service_role key here.
 window.BB_CONFIG = {
-  url: '',      // e.g. 'https://abcdefgh.supabase.co'
-  anonKey: ''   // the long "anon public" key
+  url: 'https://uesqzxvallrockfigwrp.supabase.co',
+  anonKey: 'sb_publishable_teqMfhZ9PlLoOX4npkcHyg_KBriLar7'
 };
