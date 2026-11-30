@@ -109,29 +109,16 @@ const ICON={house:'M3 11 12 3l9 8M5.5 9v11.5h13V9M10 20.5v-6h4v6',flag:'M6 2.5v1
 const svg=(k,fill,stroke)=>`<svg viewBox="0 0 24 24"><path d="${ICON[k]}" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 const pin=(html,fill,ring,col,big)=>{const z=big?36:28;return L.divIcon({className:'',iconSize:[z,z],iconAnchor:[z/2,z/2],html:`<div class="pin${big?' big':''}" style="background:${fill};border-color:${ring};color:${col}">${html}</div>`})};
 
-/* sample runs for preview mode (no database connected yet) */
-function sample(){
-  const mk=(date,shop,bought,base,turn,names,given)=>{const legs=[],stops=[];let p=base.slice(),k=0;
-    names.forEach((st,i)=>{const leg=[p.slice()];for(let j=0;j<8;j++){k++;p=[p[0]-0.00022+Math.sin((k+turn)/3)*0.00012,p[1]+0.00030+Math.cos((k+turn)/4)*0.00015];leg.push(p.slice())}
-      legs.push(leg);stops.push({lat:p[0],lon:p[1],street:st,breads:given[i],last:i===names.length-1})});
-    const tot=given.reduce((a,b)=>a+b,0);
-    return{run_date:date,shop,bought,loaves:tot,stops_count:stops.length,distance_m:names.length*640,legs,stops}};
-  return[
-    mk('2026-11-21','Shoprite Maponya Mall',12,[-26.2565,27.9035],0,['Chris Hani Road','Klipspruit Valley Road','Mooki Street','Mphuthi Street'],[3,4,2,3]),
-    mk('2026-11-14','Spar Orlando',10,[-26.2382,27.9105],5,['Vilakazi Street','Moema Street','Ngakane Street','Vundla Drive','Pela Street'],[2,2,2,2,2]),
-    mk('2026-11-07','Pick n Pay Jabulani',10,[-26.2475,27.8580],2,['Bolani Road','Koma Road','Mahalefele Road'],[4,3,3]),
-  ]}
-
 let runs=[],map,layer,byRun=[],sel=-1;
 async function load(){
-  if(!LIVE){const b=$('banner');b.textContent='Preview: these are sample runs. Real runs will show here once the database is connected.';b.hidden=false;return sample()}
+  if(!LIVE)return[];
   const sb=supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:false}});
   const{data,error}=await sb.from('bread_runs').select('id,run_date,shop,bought,loaves,stops_count,distance_m,legs,stops').order('run_date',{ascending:false}).limit(1000);
   if(error)throw error;return data||[]}
 
 function draw(){
   map=L.map('map',{scrollWheelZoom:false}).setView([-26.2485,27.89],13);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
   map.attributionControl.setPrefix(false);layer=L.layerGroup().addTo(map);
   byRun=runs.map((r,ri)=>{const g=L.featureGroup().addTo(layer),legs=(r.legs||[]).filter(l=>l.length>1);
     legs.forEach(l=>L.polyline(l,{color:'#fff',weight:9,lineCap:'round',lineJoin:'round'}).addTo(g));

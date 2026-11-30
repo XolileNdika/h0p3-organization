@@ -229,7 +229,7 @@ const tiles=new Map();let redraw=null;
 function tile(z,x,y){const n=2**z;x=((x%n)+n)%n;if(y<0||y>=n)return null;const k=`${z}/${x}/${y}`;let t=tiles.get(k);
   if(!t){const img=new Image();img.crossOrigin='anonymous';t={img,ok:false,bad:false};tiles.set(k,t);
     img.onload=()=>{t.ok=true;redraw&&redraw()};img.onerror=()=>{t.bad=true};
-    img.src=`https://a.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}.png`}return t}
+    img.src=`https://tile.openstreetmap.org/${z}/${x}/${y}.png`}return t}
 const px=(lat,lon,z)=>{const s=256*2**z,r=lat*Math.PI/180;return[(lon+180)/360*s,(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*s]};
 function fit(all,w,h,pad){let la=all.map(p=>p[0]),lo=all.map(p=>p[1]);const b=[Math.min(...la),Math.min(...lo),Math.max(...la),Math.max(...lo)];let z=18;
   for(;z>3;z--){const a=px(b[2],b[1],z),c=px(b[0],b[3],z);if(c[0]-a[0]<=w-2*pad&&c[1]-a[1]<=h-2*pad)break}
@@ -254,7 +254,7 @@ function scene(ctx,X,Y,w,h,run,o={}){
   if(run.points.length){const q=P(pts[0][0],pts[0][1]);dot(q,17*s,'#7B3FA0','#fff');drawIcon(ctx,'house',q,20*s,'transparent','#fff')}
   st.forEach((t,i)=>{const q=P(t.lat,t.lon);if(t.last){dot(q,19*s,'#A6CE39','#1d1b22');drawIcon(ctx,'flag',q,22*s,'#fff','#1d1b22')}else dot(q,13*s,'#fff',C[i%4],String(i+1),'#1d1b22')});
   if(o.me&&run.points.length){const l=pts[pts.length-1],q=P(l[0],l[1]);ctx.beginPath();ctx.arc(q[0],q[1],16*s,0,7);ctx.fillStyle='#29A8E033';ctx.fill();dot(q,7*s,'#29A8E0','#fff')}
-  ctx.fillStyle='#ffffffcc';ctx.font=`600 ${11*s}px Nunito,sans-serif`;const at='© OpenStreetMap © CARTO';const tw=ctx.measureText(at).width;
+  ctx.fillStyle='#ffffffcc';ctx.font=`600 ${11*s}px Nunito,sans-serif`;const at='© OpenStreetMap';const tw=ctx.measureText(at).width;
   ctx.fillRect(X+w-tw-10*s,Y+h-18*s,tw+10*s,18*s);ctx.fillStyle='#555';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(at,X+w-tw-5*s,Y+h-9*s);
   ctx.restore();return v}
 
@@ -271,7 +271,7 @@ function legsOf(run,pts=run.points){const legs=[[]];let si=0;const st=[...run.st
 /* ---------- live zoomable map (Leaflet) ---------- */
 const HAS_L=typeof L!=='undefined';
 function makeMap(id){if(!HAS_L)return null;const m=L.map(id,{zoomControl:true,attributionControl:true}).setView([-26.2485,27.908],15);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(m);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
   m.attributionControl.setPrefix(false);return{m,g:L.layerGroup().addTo(m)}}
 const pin=(txt,fill,ring,col,big)=>{const z=big?38:30;return L.divIcon({className:'',iconSize:[z,z],iconAnchor:[z/2,z/2],html:`<div class="pin${big?' big':''}" style="background:${fill};border-color:${ring};color:${col}">${txt}</div>`})};
 function paint(M,run,me){M.g.clearLayers();const legs=legsOf(run);
